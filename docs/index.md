@@ -18,7 +18,7 @@ Start with [overview](overview.md); look words up in the [glossary](glossary.md)
 | [configuration](concepts/configuration.md) | Reference/override layering, shared setup | f938cbf |
 | [daemon-and-app](concepts/daemon-and-app.md) | One daemon, terminal and app front ends, ownership | 56b7886 |
 | [distribution](concepts/distribution.md) | Install, update, release | 5396114 |
-| [skills](concepts/skills.md) | Agent skills and why they are not a server | a6db5d7 |
+| [skills](concepts/skills.md) | Agent skills and why they are not a server | 1294792 |
 
 ## Code
 

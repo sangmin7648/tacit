@@ -2,8 +2,8 @@
 name: tacit.memorize
 description: |
   Summarize the current session and save it to the tacit knowledge base (~/.tacit/memory/).
-  TRIGGER when: the user invokes /tacit.memorize, wants to save the current conversation to memory, or asks to record what was discussed.
-  DO NOT TRIGGER for: querying existing knowledge (use /tacit.knowledge instead).
+  TRIGGER when: the user invokes /tacit.memorize or $tacit.memorize, wants to save the current conversation to memory, or asks to record what was discussed.
+  DO NOT TRIGGER for: querying existing knowledge (use tacit.knowledge instead).
 ---
 
 # tacit Memorize — Session → Knowledge Entry

@@ -37,6 +37,7 @@ func TestValidate(t *testing.T) {
 		"empty model":        func(c *Choices) { c.LLMModel = "  " },
 		"bad claude model":   func(c *Choices) { c.LLMProvider, c.LLMModel = "claude", "qwen3.5" },
 		"unknown agent":      func(c *Choices) { c.SkillAgent = "cursor" },
+		"no agent":           func(c *Choices) { c.SkillAgent = "" },
 		"empty language":     func(c *Choices) { c.Language = "" },
 		"empty speech model": func(c *Choices) { c.WhisperModel = "" },
 	}
@@ -295,5 +296,24 @@ func TestCheckProvider_RejectsInvalidChoices(t *testing.T) {
 	c.LLMProvider = "openai"
 	if err := CheckProvider(context.Background(), c); err == nil {
 		t.Error("CheckProvider accepted an unknown provider")
+	}
+}
+
+func TestApply_InstallsForEveryChosenAgent(t *testing.T) {
+	home := isolate(t)
+	c := Defaults()
+	c.SkillAgent = "claude,codex"
+
+	if _, err := Apply(c); err != nil {
+		t.Fatalf("Apply: %v", err)
+	}
+	for _, dir := range []string{".claude", ".agents"} {
+		if _, err := os.Stat(filepath.Join(home, dir, "skills", "tacit.knowledge", "SKILL.md")); err != nil {
+			t.Errorf("skill missing under %s: %v", dir, err)
+		}
+	}
+	cfg, err := settingmanager.LoadWithOverride(settingmanager.ConfigPath(), settingmanager.OverridePath())
+	if err != nil || cfg.SkillAgent != "claude,codex" {
+		t.Errorf("saved skill_agent = %q, %v; want claude,codex", cfg.SkillAgent, err)
 	}
 }

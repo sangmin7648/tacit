@@ -16,14 +16,32 @@ func AgentSkillsDir(agent string) (string, error) {
 	switch agent {
 	case "claude":
 		return filepath.Join(home, ".claude", "skills"), nil
+	case "codex":
+		return filepath.Join(home, ".agents", "skills"), nil
 	default:
 		return "", fmt.Errorf("unknown skill agent %q", agent)
 	}
 }
 
-// Install copies the embedded skill files into the given agent's skills
-// directory and returns the destination paths written.
-func Install(agent string) ([]string, error) {
+// Install installs the skills for every agent in spec (the skill_agent
+// setting) and returns the destination paths written.
+func Install(spec string) ([]string, error) {
+	agents, err := ParseAgents(spec)
+	if err != nil {
+		return nil, err
+	}
+	var all []string
+	for _, agent := range agents {
+		installed, err := installFor(agent)
+		all = append(all, installed...)
+		if err != nil {
+			return all, fmt.Errorf("%s: %w", agent, err)
+		}
+	}
+	return all, nil
+}
+
+func installFor(agent string) ([]string, error) {
 	skillsDir, err := AgentSkillsDir(agent)
 	if err != nil {
 		return nil, err

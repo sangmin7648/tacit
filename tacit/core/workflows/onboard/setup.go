@@ -121,6 +121,9 @@ func CheckProvider(ctx context.Context, c Choices) error {
 
 // Validate reports the first answer setup cannot proceed with.
 func (c Choices) Validate() error {
+	if _, err := skillinstaller.ParseAgents(c.SkillAgent); err != nil {
+		return err
+	}
 	switch {
 	case !slices.Contains(Providers, c.LLMProvider):
 		return fmt.Errorf("unknown LLM provider %q (want one of %s)", c.LLMProvider, strings.Join(Providers, ", "))
@@ -128,8 +131,6 @@ func (c Choices) Validate() error {
 		return errors.New("an LLM model is required")
 	case c.LLMProvider == "claude" && !slices.Contains(ClaudeModels, c.LLMModel):
 		return fmt.Errorf("unknown Claude model %q (want one of %s)", c.LLMModel, strings.Join(ClaudeModels, ", "))
-	case !slices.Contains(Agents, c.SkillAgent):
-		return fmt.Errorf("unknown skill agent %q (want one of %s)", c.SkillAgent, strings.Join(Agents, ", "))
 	case strings.TrimSpace(c.Language) == "":
 		return errors.New("a transcription language is required")
 	case strings.TrimSpace(c.WhisperModel) == "":
@@ -213,8 +214,9 @@ type Progress = modeldownloader.Progress
 // redrawn in place.
 func PrintProgress(file string) Progress { return modeldownloader.PrintProgress(file) }
 
-// InstallSkills installs tacit's skills for agent and returns where they went.
-func InstallSkills(agent string) ([]string, error) { return skillinstaller.Install(agent) }
+// InstallSkills installs tacit's skills for the agents in spec (the skill_agent
+// setting) and returns where they went.
+func InstallSkills(spec string) ([]string, error) { return skillinstaller.Install(spec) }
 
 // DownloadModel fetches the whisper model the saved settings name, unless it
 // is already there. Setup ends with it, in the terminal and in the app alike,
