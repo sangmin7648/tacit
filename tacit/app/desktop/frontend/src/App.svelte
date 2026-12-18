@@ -39,6 +39,12 @@
   const percent = $derived(progress.total > 0 ? Math.floor((progress.done / progress.total) * 100) : 0)
   const pullPercent = $derived(pullProgress.total > 0 ? Math.floor((pullProgress.done / pullProgress.total) * 100) : 0)
 
+  const chosenAgents = $derived((choices?.skill_agent ?? '').split(',').filter(Boolean))
+  const toggleAgent = (name) => {
+    const next = chosenAgents.includes(name) ? chosenAgents.filter((n) => n !== name) : [...chosenAgents, name]
+    choices.skill_agent = (rec?.agents ?? []).map((a) => a.name).filter((n) => next.includes(n)).join(',')
+  }
+
   const installedOllama = $derived(rec?.ollama.models ?? [])
   const ollamaHas = (name) => installedOllama.some((m) => m === name || m === name + ':latest')
   const modelInstalled = $derived(ollamaHas(choices?.llm_model))
@@ -335,13 +341,13 @@
     </section>
   {:else if step === 1}
     <section>
-      <h2>Which AI agent should find your notes?</h2>
-      <p class="muted">Tacit installs a skill so the agent can search what you've said.</p>
+      <h2>Which AI agents should find your notes?</h2>
+      <p class="muted">Tacit installs a skill so each one you pick can search what you've said.</p>
 
-      <div class="choices" role="radiogroup" aria-label="Agent">
+      <div class="choices" role="group" aria-label="Agents">
         {#each rec.agents as a}
-          <label class="option" class:selected={choices.skill_agent === a.name}>
-            <input type="radio" name="agent" checked={choices.skill_agent === a.name} onchange={() => (choices.skill_agent = a.name)} />
+          <label class="option" class:selected={chosenAgents.includes(a.name)}>
+            <input type="checkbox" checked={chosenAgents.includes(a.name)} onchange={() => toggleAgent(a.name)} />
             <span>
               <strong>{a.label} {#if a.recommended}<span class="tag">Recommended</span>{/if}</strong>
               <small>{a.installed ? 'Found on this Mac.' : 'Not found on this Mac.'}</small>
@@ -353,7 +359,7 @@
 
       <footer>
         <button onclick={() => (step = 0)}>Back</button>
-        <button class="primary" onclick={() => (step = 2)}>Next</button>
+        <button class="primary" onclick={() => (step = 2)} disabled={!chosenAgents.length}>Next</button>
       </footer>
     </section>
   {:else if step === 2}
@@ -460,7 +466,9 @@
       <ul class="tips">
         <li><strong>Menu bar</strong><small>Tacit lives there. The icon shows when it is listening or hearing you.</small></li>
         <li><strong>Notes</strong><small>Everything you say lands in <code>~/.tacit</code> as Markdown. Open Notes from the menu to search it.</small></li>
-        <li><strong>In Claude</strong><small><code>/tacit.knowledge</code> finds your notes from inside Claude.</small></li>
+        {#each (rec?.agents ?? []).filter((a) => chosenAgents.includes(a.name)) as a}
+          <li><strong>In {a.label}</strong><small><code>{a.invoke}tacit.knowledge</code> finds your notes from inside {a.label}.</small></li>
+        {/each}
       </ul>
       {#if !opts.model.present}
         <p class="muted">The speech model isn't downloaded yet; Tacit will fetch it the first time it starts listening.</p>

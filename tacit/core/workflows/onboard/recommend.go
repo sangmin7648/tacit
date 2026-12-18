@@ -114,23 +114,27 @@ func (r *Recommendation) recommendClassifier(ramBytes int64) {
 	}
 }
 
+// recommendAgent selects every agent found on this Mac, since the user may use
+// several; with none found it falls back to the first so skills are ready for
+// when one is installed.
 func (r *Recommendation) recommendAgent() {
-	pick := -1
-	for i, a := range skillinstaller.Agents {
+	var picked, labels []string
+	for _, a := range skillinstaller.Agents {
 		installed := a.Installed()
-		if installed && pick < 0 {
-			pick = i
+		if installed {
+			picked, labels = append(picked, a.Name), append(labels, a.Label)
 		}
-		r.Agents = append(r.Agents, AgentOption{Agent: a, Installed: installed})
+		r.Agents = append(r.Agents, AgentOption{Agent: a, Installed: installed, Recommended: installed})
 	}
-	if pick < 0 {
-		pick = 0
-		r.Reasons[ReasonAgent] = fmt.Sprintf("No supported agent was found on this Mac. %s is the default; the skills are ready for when you install it.", skillinstaller.Agents[0].Label)
+	if len(picked) == 0 {
+		first := skillinstaller.Agents[0]
+		r.Agents[0].Recommended = true
+		picked = []string{first.Name}
+		r.Reasons[ReasonAgent] = fmt.Sprintf("No supported agent was found on this Mac. %s is the default; the skills are ready for when you install it.", first.Label)
 	} else {
-		r.Reasons[ReasonAgent] = fmt.Sprintf("%s is installed, so your notes can be searched from it.", skillinstaller.Agents[pick].Label)
+		r.Reasons[ReasonAgent] = fmt.Sprintf("%s found on this Mac, so your notes can be searched from there.", strings.Join(labels, " and "))
 	}
-	r.Agents[pick].Recommended = true
-	r.Choices.SkillAgent = skillinstaller.Agents[pick].Name
+	r.Choices.SkillAgent = skillinstaller.JoinAgents(picked)
 }
 
 // recommendLanguage fixes the language to the one the user's Mac is set to,

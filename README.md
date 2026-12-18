@@ -35,7 +35,7 @@ Install with the command above rather than a browser download: Tacit.app isn't n
 
 ## Use with Claude
 
-tacit adds two commands to [Claude Code](https://docs.anthropic.com/en/docs/claude-code):
+tacit adds two commands to [Claude Code](https://docs.anthropic.com/en/docs/claude-code) and [Codex](https://developers.openai.com/codex) (in Codex, type `$tacit.knowledge` instead of `/tacit.knowledge`):
 
 ```
 /tacit.knowledge summarize the search ranking discussion from earlier
@@ -67,7 +67,7 @@ Open **Settings** from the menu-bar icon. The ones most people change:
 
 - macOS 13 or later, Apple Silicon
 - [Ollama](https://ollama.com) or the [Claude Code CLI](https://docs.anthropic.com/en/docs/claude-code) to organize notes
-- The Claude Code CLI to use `/tacit.knowledge` and `/tacit.memorize` (the only agent supported today)
+- The Claude Code CLI or Codex to use `/tacit.knowledge` and `/tacit.memorize` (`$tacit.knowledge` in Codex)
 
 ## Contributing
 

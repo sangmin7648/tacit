@@ -102,7 +102,7 @@ func printUsage() {
 	fmt.Fprintf(os.Stderr, `tacit - STT Knowledge DB
 
 Usage:
-  tacit setup                  Install Claude Code skill for knowledge base
+  tacit setup                  Set up tacit and install its skills for Claude Code and/or Codex
   tacit listen                 Start the voice capture daemon (foreground)
   tacit stop                   Stop the voice capture daemon
   tacit status [--json]        Check daemon status
@@ -172,22 +172,36 @@ func cmdSetup() {
 		c.LLMModel = askOllamaModel(rec, c.LLMModel, ask)
 	}
 
-	// Step 3: AI agent for skill installation
-	agents := make([]string, len(rec.Agents))
-	recAgent, curAgent := 0, 0
-	for i, a := range rec.Agents {
-		agents[i] = a.Label
-		if !a.Installed {
-			agents[i] += " (not found on this Mac)"
-		}
-		if a.Recommended {
-			recAgent = i
-		}
-		if a.Name == c.SkillAgent {
-			curAgent = i
-		}
+	// Step 3: AI agents for skill installation, one yes/no per agent
+	fmt.Println("Step 3/5: Select AI agents for skill installation")
+	if reason := rec.Reasons[onboard.ReasonAgent]; reason != "" {
+		fmt.Printf("  Recommended: %s\n", reason)
 	}
-	c.SkillAgent = rec.Agents[ask("Step 3/5", "Select AI agent for skill installation", onboard.ReasonAgent, agents, recAgent, curAgent)].Name
+	fmt.Println()
+	current := strings.Split(c.SkillAgent, ",")
+	for {
+		var chosen []string
+		for _, a := range rec.Agents {
+			label := a.Label
+			if !a.Installed {
+				label += " (not found on this Mac)"
+			}
+			fmt.Printf("  Install skills for %s?\n", label)
+			def := 1
+			if slices.Contains(current, a.Name) {
+				def = 0
+			}
+			if selectOption([]string{"Yes", "No"}, def) == 0 {
+				chosen = append(chosen, a.Name)
+			}
+		}
+		if len(chosen) > 0 {
+			c.SkillAgent = strings.Join(chosen, ",")
+			break
+		}
+		fmt.Println("  Choose at least one agent.")
+	}
+	fmt.Println()
 
 	// Step 4: transcription language. Fixing the language (instead of "auto")
 	// meaningfully reduces wrong-language / hallucinated transcriptions.

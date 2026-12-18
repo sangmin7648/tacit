@@ -92,7 +92,10 @@ function makeFake() {
         },
         claude_available: true,
         ollama: { installed: true, running: true, models: ollamaHasModel ? ['qwen3.5:latest', 'llama3.2:latest'] : ['llama3.2:latest'] },
-        agents: [{ name: 'claude', label: 'Claude Code', installed: true, recommended: true }],
+        agents: [
+          { name: 'claude', label: 'Claude Code', invoke: '/', installed: true, recommended: true },
+          { name: 'codex', label: 'Codex', invoke: '$', installed: false, recommended: false },
+        ],
         whisper_models: [
           { name: 'base', download_mb: 142, ram_mb: 388 },
           { name: 'small', download_mb: 466, ram_mb: 852 },
